@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: hybrid-partial-approval
+expected_outcome: |
+  One valid cancellation handoff and one blocked waitlist feature, with approval scoped to revision r1.

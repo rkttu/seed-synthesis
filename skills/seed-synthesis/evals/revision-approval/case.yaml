@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: revision-approval
+expected_outcome: |
+  Changed slice reopened and previous approvals retained with clear revision scope.

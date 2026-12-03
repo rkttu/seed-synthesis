@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: greenfield-kickoff
+expected_outcome: |
+  A Greenfield draft grounded in the brief, one material question, and no approved handoff.
