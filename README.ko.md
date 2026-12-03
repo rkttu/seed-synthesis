@@ -4,23 +4,53 @@
 
 Seed Synthesis는 신규 아이디어, 레거시 자료 또는 둘을 함께 분석해 검토 가능한 [Spec Kit](https://github.github.com/spec-kit/) 시드 문서를 만드는 [Agent Skill](https://agentskills.io/specification)입니다. 요구사항과 근거를 연결하고 충돌과 결정을 기록하며, 승인한 기능별로 Spec Kit에 전달할 프롬프트를 작성합니다.
 
-## 설치 및 실행
+## 빠른 설치
 
-이 저장소를 복제하거나 소스를 내려받으세요. `skills/seed-synthesis` 디렉터리 전체를 **작업할 프로젝트**의 아래 경로에 복사하세요. 마지막 디렉터리 이름은 `seed-synthesis`로 유지하세요. 이미 설치했다면 교체 전에 로컬 변경 내용을 확인하세요.
+작업할 프로젝트의 루트에서 이 저장소를 상위 폴더에 한 번 복제하세요. 이미 복제해 두었다면 해당 경로를 사용하세요.
 
-| 지원 등급 | 플랫폼 | 프로젝트 설치 경로 또는 가이드 | 직접 호출 |
+```text
+git clone --depth 1 https://github.com/rkttu/seed-synthesis.git ../seed-synthesis-source
+```
+
+| 에이전트 | 프로젝트 내 복사 대상 경로 | 에이전트 채팅에서 호출 | Spec Kit 통합 키 |
 | --- | --- | --- | --- |
-| 1차 | Codex | [`.agents/skills/seed-synthesis`](docs/platforms/codex.md) | `$seed-synthesis` |
-| 1차 | Claude Code | [`.claude/skills/seed-synthesis`](docs/platforms/claude-code.md) | `/seed-synthesis` |
-| 1차 | GitHub Copilot | [`.github/skills/seed-synthesis`](docs/platforms/github-copilot.md) | Copilot CLI에서 `/seed-synthesis` |
-| 2차 | Microsoft 365 Copilot | [Copilot Chat 및 Agent Builder용 실험적 ZIP](docs/platforms/microsoft-365-copilot.md) | 설치한 스킬을 선택하거나 에이전트에서 테스트 |
-| 2차 | Microsoft Copilot Studio | [Microsoft Copilot 하네스용 실험적 ZIP](docs/platforms/copilot-studio.md) | 에이전트 미리 보기에서 테스트 |
+| [Codex](docs/platforms/codex.md) | `.agents/skills` | `$seed-synthesis` | `codex` |
+| [Claude Code](docs/platforms/claude-code.md) | `.claude/skills` | `/seed-synthesis` | `claude` |
+| [GitHub Copilot](docs/platforms/github-copilot.md) | `.github/skills` | `Use the /seed-synthesis skill to …` | `copilot` |
 
-실행 중인 에이전트가 스킬을 찾지 못하면 세션을 다시 시작하세요. 아래처럼 구체적인 상황과 함께 스킬을 호출하세요.
+아래 첫 줄에 사용하는 에이전트의 경로를 넣으세요. 예시는 Codex 기준이며, 스킬과 템플릿, 참조 문서를 함께 복사합니다.
+
+**PowerShell**
+
+```powershell
+$skillDir = '.agents/skills'
+if (Test-Path -LiteralPath "$skillDir/seed-synthesis") { throw '기존 스킬을 확인한 뒤 교체하세요.' }
+New-Item -ItemType Directory -Force -Path $skillDir | Out-Null
+Copy-Item -Recurse -LiteralPath '../seed-synthesis-source/skills/seed-synthesis' -Destination "$skillDir/seed-synthesis"
+```
+
+**Bash 또는 Zsh**
+
+```bash
+skill_dir='.agents/skills'
+if [ -e "$skill_dir/seed-synthesis" ]; then
+  echo '기존 스킬을 확인한 뒤 교체하세요.'
+else
+  mkdir -p "$skill_dir" && cp -R ../seed-synthesis-source/skills/seed-synthesis "$skill_dir/seed-synthesis"
+fi
+```
+
+에이전트에서 프로젝트를 여세요. 스킬이 나타나지 않으면 세션을 다시 시작하세요. Claude Code에서는 `/skills`, Copilot CLI에서는 `/skills reload`와 `/skills list`로 확인할 수 있습니다. [Microsoft 365 Copilot](docs/platforms/microsoft-365-copilot.md)과 [Copilot Studio](docs/platforms/copilot-studio.md)는 실험적 ZIP 업로드를 사용합니다.
+
+## 실행 및 Spec Kit 인계
+
+에이전트 채팅에서 아래처럼 구체적인 상황과 함께 스킬을 호출하세요.
 
 > seed-synthesis로 회의실 예약 파일럿의 Spec Kit 시드를 작성해 줘. 직원은 사용하지 않을 회의실을 반납할 수 있어야 하고 담당자는 반납된 회의실을 빠르게 확인해야 해. 파일럿 범위에 가장 큰 영향을 주는 질문부터 시작해 줘.
 
 Brownfield나 Hybrid 프로젝트에서는 읽어도 되는 자료를 지정하고, 민감한 내용은 제거한 사본을 제공하세요. 기본 산출물 경로는 `seeds/<프로젝트-slug>/`입니다. 파일 쓰기가 어려운 환경에서는 각 문서의 내용을 채팅에서 Markdown 섹션으로 받습니다. Spec Kit 설치는 명세 인계 시점에 필요합니다.
+
+인계할 때는 [위 통합 키로 Spec Kit 프로젝트를 초기화](https://github.github.com/spec-kit/installation.html)하거나 기존 프로젝트를 사용하세요. 시드 개정본과 인계할 기능 하나를 검토하고 승인하세요. 승인된 프롬프트를 Codex에서는 `$speckit-specify`, Claude Code와 GitHub Copilot의 기본 스킬 구성에서는 `/speckit-specify`에 전달하세요. 신규 Codex 프로젝트에서 스킬 구성을 지정하려면 `--integration-options=--skills`를 사용하세요. [회의실 예약 검증 절차](docs/validation.md#room-booking-smoke-test)에서 전 과정을 재현할 수 있습니다.
 
 ## 산출물과 검토 방식
 

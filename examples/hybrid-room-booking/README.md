@@ -2,6 +2,8 @@
 
 All inputs, names, decisions, and approvals here are fictional. The [inputs](input/) show an old guide, a local behavior check, and a pilot interview. Read the [seed](output/seed.md) and [feature map](output/feature-map.md) to see how a ready release feature can proceed while a notice feature remains blocked.
 
+The [room-booking smoke test](../../docs/validation.md#room-booking-smoke-test) starts from an unapproved copy of the interview. The resulting [Specify output](verification/spec.md) shows the owner-release slice after separate approval.
+
 | Record | Output |
 | --- | --- |
 | Source versions and locators | [sources.md](output/sources.md) |

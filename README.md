@@ -4,23 +4,53 @@
 
 Seed Synthesis is an [Agent Skill](https://agentskills.io/specification) that turns a product idea, legacy evidence, or both into a reviewable seed for [Spec Kit](https://github.github.com/spec-kit/). It traces candidate requirements to their sources, records disagreements and decisions, and prepares one prompt per approved feature.
 
-## Install and try it
+## Quick install
 
-Clone this repository or download its source. Copy the entire `skills/seed-synthesis` directory into **your target project** at one of the locations below. Keep the final directory name `seed-synthesis`. If you already have a copy, review your local changes before replacing it.
+From the root of your target project, clone the source once into a sibling directory. If you already have a checkout, use its path instead.
 
-| Tier | Platform | Project skill path or installation guide | Explicit invocation |
+```text
+git clone --depth 1 https://github.com/rkttu/seed-synthesis.git ../seed-synthesis-source
+```
+
+| Agent | Project skill directory to copy into | In agent chat | Spec Kit integration |
 | --- | --- | --- | --- |
-| 1 | Codex | [`.agents/skills/seed-synthesis`](docs/platforms/codex.md) | `$seed-synthesis` |
-| 1 | Claude Code | [`.claude/skills/seed-synthesis`](docs/platforms/claude-code.md) | `/seed-synthesis` |
-| 1 | GitHub Copilot | [`.github/skills/seed-synthesis`](docs/platforms/github-copilot.md) | `/seed-synthesis` in Copilot CLI |
-| 2 | Microsoft 365 Copilot | [Experimental ZIP for Copilot Chat and Agent Builder](docs/platforms/microsoft-365-copilot.md) | Select the installed skill or test it in the agent |
-| 2 | Microsoft Copilot Studio | [Experimental ZIP for the Microsoft Copilot harness](docs/platforms/copilot-studio.md) | Test in the agent preview |
+| [Codex](docs/platforms/codex.md) | `.agents/skills` | `$seed-synthesis` | `codex` |
+| [Claude Code](docs/platforms/claude-code.md) | `.claude/skills` | `/seed-synthesis` | `claude` |
+| [GitHub Copilot](docs/platforms/github-copilot.md) | `.github/skills` | `Use the /seed-synthesis skill to …` | `copilot` |
 
-Restart the agent session if it has already indexed skills. Then invoke the skill with a concrete starting point, for example:
+Set the skill directory in the first line to the value for your agent. The examples below use Codex and copy the entire directory, including its templates and references.
+
+**PowerShell**
+
+```powershell
+$skillDir = '.agents/skills'
+if (Test-Path -LiteralPath "$skillDir/seed-synthesis") { throw 'Review the existing skill before replacing it.' }
+New-Item -ItemType Directory -Force -Path $skillDir | Out-Null
+Copy-Item -Recurse -LiteralPath '../seed-synthesis-source/skills/seed-synthesis' -Destination "$skillDir/seed-synthesis"
+```
+
+**Bash or Zsh**
+
+```bash
+skill_dir='.agents/skills'
+if [ -e "$skill_dir/seed-synthesis" ]; then
+  echo 'Review the existing skill before replacing it.'
+else
+  mkdir -p "$skill_dir" && cp -R ../seed-synthesis-source/skills/seed-synthesis "$skill_dir/seed-synthesis"
+fi
+```
+
+Open the project in your agent. Restart an existing session if needed. In Claude Code, check `/skills`. In Copilot CLI, use `/skills reload` and `/skills list`. The [Microsoft 365 Copilot](docs/platforms/microsoft-365-copilot.md) and [Copilot Studio](docs/platforms/copilot-studio.md) ports use an experimental ZIP upload.
+
+## Try it and hand off to Spec Kit
+
+Invoke the skill in agent chat with a concrete starting point.
 
 > Use seed-synthesis to prepare a Spec Kit seed for a room booking pilot. Staff need to release unused rooms, and coordinators need to see released rooms quickly. Start with the question that most affects the pilot.
 
 In Brownfield or Hybrid projects, specify the files the agent may inspect and use a sanitized copy for sensitive material. The default output is `seeds/<project-slug>/` or labeled Markdown sections on chat-only hosts. Spec Kit itself is optional until handoff.
+
+For handoff, [initialize Spec Kit with the matching integration](https://github.github.com/spec-kit/installation.html) or use an existing Spec Kit project. Review and approve the seed revision and one feature. Paste that feature's handoff prompt into `$speckit-specify` in Codex, or `/speckit-specify` in Claude Code and GitHub Copilot's default skills layout. A new Codex project can select the skills layout explicitly with `--integration-options=--skills`. Follow the [room-booking smoke test](docs/validation.md#room-booking-smoke-test) to reproduce this flow.
 
 ## What you get
 
